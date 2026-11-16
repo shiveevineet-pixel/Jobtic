@@ -95,6 +95,8 @@ def main():
             if os.path.exists(dist_dir):
                 for dirpath, _, filenames in os.walk(dist_dir):
                     for fname in filenames:
+                        if fname.endswith('.apk'):
+                            continue
                         abs_path = os.path.join(dirpath, fname)
                         rel_path = os.path.relpath(abs_path, dist_dir)
                         zip_entry = "assets/public/" + rel_path.replace("\\", "/")

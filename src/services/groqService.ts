@@ -245,11 +245,11 @@ export const groqService = {
       let questions = parsed;
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         const responseObject = parsed as Record<string, unknown>;
-        const keys = Object.keys(responseObject);
-        if (keys.length === 1 && Array.isArray(responseObject[keys[0]])) {
-          questions = responseObject[keys[0]];
-        } else if (Array.isArray(responseObject.questions)) {
-          questions = responseObject.questions;
+        for (const k of Object.keys(responseObject)) {
+          if (Array.isArray(responseObject[k]) && (responseObject[k] as unknown[]).length > 0) {
+            questions = responseObject[k];
+            break;
+          }
         }
       }
 

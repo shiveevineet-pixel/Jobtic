@@ -9,12 +9,9 @@ export const DEFAULT_GEMINI_KEY = BUILT_IN_GEMINI_KEYS[0];
 // structured reasoning without paying the latency/token cost of 3.6 Flash on
 // every interview question, evaluation, and report.
 const PRIMARY_MODEL = 'gemini-3.5-flash';
-const FALLBACK_MODEL = 'gemini-3.1-flash-lite';
 
 const getGeminiAttempts = (preferredKey?: string) =>
-  getGeminiApiKeys(preferredKey).flatMap(activeKey =>
-    [PRIMARY_MODEL, FALLBACK_MODEL].map(modelName => ({ activeKey, modelName }))
-  );
+  getGeminiApiKeys(preferredKey).map(activeKey => ({ activeKey, modelName: PRIMARY_MODEL }));
 
 export interface EvaluationResult {
   score: number;
@@ -152,8 +149,18 @@ export const geminiService = {
         const result = await model.generateContent(prompt);
         const responseText = result.response.text();
         const parsed = parseJson(responseText);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed as Partial<Question>[];
+        let list = parsed;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const k of Object.keys(parsed as Record<string, unknown>)) {
+            const val = (parsed as Record<string, unknown>)[k];
+            if (Array.isArray(val) && val.length > 0) {
+              list = val;
+              break;
+            }
+          }
+        }
+        if (Array.isArray(list) && list.length > 0) {
+          return list as Partial<Question>[];
         }
       } catch (err) {
         console.warn(`Gemini (${modelName}) question generation error:`, err);
